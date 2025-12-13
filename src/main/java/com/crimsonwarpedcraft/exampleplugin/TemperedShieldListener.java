@@ -31,7 +31,7 @@ public class TemperedShieldListener implements Listener {
       return;
     }
 
-    int reduced = Math.max(1, (int) Math.ceil(event.getDamage() / 3.0));
+    int reduced = Math.max(1, event.getDamage() / 3);
     event.setDamage(reduced);
   }
 
@@ -122,10 +122,6 @@ public class TemperedShieldListener implements Listener {
     if (mainHand != null && (mainHand == shield || mainHand.isSimilar(shield))) {
       player.getInventory().setItemInMainHand(null);
     } else if (offHand != null && (offHand == shield || offHand.isSimilar(shield))) {
-      player.getInventory().setItemInOffHand(null);
-    } else if (plugin.isTemperedShield(mainHand)) {
-      player.getInventory().setItemInMainHand(null);
-    } else if (plugin.isTemperedShield(offHand)) {
       player.getInventory().setItemInOffHand(null);
     } else {
       player.getInventory().removeItem(shield);

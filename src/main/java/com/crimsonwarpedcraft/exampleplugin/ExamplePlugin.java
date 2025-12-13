@@ -9,7 +9,6 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -94,7 +93,7 @@ public class ExamplePlugin extends JavaPlugin {
     if (meta instanceof Damageable damageable) {
       int newDamage = damageable.getDamage() + amount;
       if (newDamage >= shield.getType().getMaxDurability()) {
-        shield.setType(Material.AIR);
+        shield.setAmount(0);
         return;
       }
       damageable.setDamage(newDamage);
@@ -106,8 +105,7 @@ public class ExamplePlugin extends JavaPlugin {
     ShapedRecipe recipe = new ShapedRecipe(recipeKey, createTemperedShield());
     recipe.shape(" I ", "ISI", " I ");
     recipe.setIngredient('S', Material.SHIELD);
-    recipe.setIngredient('I', new RecipeChoice.MaterialChoice(Material.NETHERITE_INGOT,
-        Material.IRON_BLOCK));
+    recipe.setIngredient('I', Material.NETHERITE_INGOT);
 
     if (Bukkit.getRecipe(recipeKey) != null) {
       Bukkit.removeRecipe(recipeKey);
