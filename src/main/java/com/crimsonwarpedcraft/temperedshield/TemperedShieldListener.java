@@ -1,5 +1,6 @@
-package com.crimsonwarpedcraft.exampleplugin;
+package com.crimsonwarpedcraft.temperedshield;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -15,15 +16,30 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
+/**
+ * Event listener for tempered shield mechanics.
+ */
 public class TemperedShieldListener implements Listener {
 
   private static final long LAVA_SAVE_DURATION_MS = 12_000;
-  private final ExamplePlugin plugin;
+  private final TemperedShieldPlugin plugin;
 
-  public TemperedShieldListener(ExamplePlugin plugin) {
+  /**
+   * Creates a new tempered shield listener.
+   *
+   * @param plugin the plugin instance
+   */
+  @SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+      justification = "Plugin instance is intentionally stored for event handling")
+  public TemperedShieldListener(TemperedShieldPlugin plugin) {
     this.plugin = plugin;
   }
 
+  /**
+   * Reduces damage to tempered shields.
+   *
+   * @param event the item damage event
+   */
   @EventHandler(ignoreCancelled = true)
   public void onItemDamage(PlayerItemDamageEvent event) {
     ItemStack itemStack = event.getItem();
@@ -35,6 +51,11 @@ public class TemperedShieldListener implements Listener {
     event.setDamage(reduced);
   }
 
+  /**
+   * Handles lava damage for players with tempered shields.
+   *
+   * @param event the entity damage event
+   */
   @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void onLavaContact(EntityDamageEvent event) {
     if (event.getCause() != DamageCause.LAVA || !(event.getEntity() instanceof Player player)) {
@@ -67,6 +88,11 @@ public class TemperedShieldListener implements Listener {
     plugin.damageTemperedShield(shield, 3);
   }
 
+  /**
+   * Cleans up tracking data when a player quits.
+   *
+   * @param event the player quit event
+   */
   @EventHandler
   public void onQuit(PlayerQuitEvent event) {
     clearTracking(event.getPlayer().getUniqueId());
