@@ -97,7 +97,9 @@ public class ExamplePlugin extends JavaPlugin {
     recipe.setIngredient('I', new RecipeChoice.MaterialChoice(Material.NETHERITE_INGOT,
         Material.IRON_BLOCK));
 
-    Bukkit.removeRecipe(recipeKey);
+    if (Bukkit.getRecipe(recipeKey) != null) {
+      Bukkit.removeRecipe(recipeKey);
+    }
     Bukkit.addRecipe(recipe);
   }
 }

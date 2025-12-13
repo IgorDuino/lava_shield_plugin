@@ -119,6 +119,11 @@ public class TemperedShieldListener implements Listener {
   }
 
   private void breakShield(Player player, ItemStack shield) {
+    if (shield == null || shield.getType() != Material.SHIELD) {
+      clearTracking(player.getUniqueId());
+      return;
+    }
+
     if (shield.equals(player.getInventory().getItemInMainHand())) {
       player.getInventory().setItemInMainHand(null);
     } else if (shield.equals(player.getInventory().getItemInOffHand())) {
