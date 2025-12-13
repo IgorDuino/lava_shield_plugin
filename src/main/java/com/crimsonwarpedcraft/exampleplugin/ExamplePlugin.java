@@ -47,8 +47,16 @@ public class ExamplePlugin extends JavaPlugin {
     return temperedShieldKey;
   }
 
-  Map<UUID, Long> getLavaSavingStart() {
-    return lavaSavingStart;
+  long getLavaSavingStarted(UUID playerId) {
+    return lavaSavingStart.getOrDefault(playerId, 0L);
+  }
+
+  void setLavaSavingStarted(UUID playerId, long startedAt) {
+    lavaSavingStart.put(playerId, startedAt);
+  }
+
+  void clearLavaSaving(UUID playerId) {
+    lavaSavingStart.remove(playerId);
   }
 
   ItemStack createTemperedShield() {

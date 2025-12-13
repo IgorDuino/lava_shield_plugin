@@ -1,6 +1,5 @@
 package com.crimsonwarpedcraft.exampleplugin;
 
-import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -103,16 +102,15 @@ public class TemperedShieldListener implements Listener {
   }
 
   private boolean shouldBreakShield(Player player) {
-    Map<UUID, Long> timers = plugin.getLavaSavingStart();
     UUID id = player.getUniqueId();
     long now = System.currentTimeMillis();
-    Long started = timers.get(id);
-    if (started == null) {
-      timers.put(id, now);
+    long started = plugin.getLavaSavingStarted(id);
+    if (started == 0L) {
+      plugin.setLavaSavingStarted(id, now);
       return false;
     }
     if (now - started >= LAVA_SAVE_DURATION_MS) {
-      timers.remove(id);
+      plugin.clearLavaSaving(id);
       return true;
     }
     return false;
@@ -125,9 +123,14 @@ public class TemperedShieldListener implements Listener {
     }
 
     ItemStack mainHand = player.getInventory().getItemInMainHand();
-    if (plugin.isTemperedShield(mainHand)) {
+    ItemStack offHand = player.getInventory().getItemInOffHand();
+    if (mainHand == shield) {
       player.getInventory().setItemInMainHand(null);
-    } else if (plugin.isTemperedShield(player.getInventory().getItemInOffHand())) {
+    } else if (offHand == shield) {
+      player.getInventory().setItemInOffHand(null);
+    } else if (plugin.isTemperedShield(mainHand)) {
+      player.getInventory().setItemInMainHand(null);
+    } else if (plugin.isTemperedShield(offHand)) {
       player.getInventory().setItemInOffHand(null);
     } else {
       player.getInventory().removeItem(shield);
@@ -136,6 +139,6 @@ public class TemperedShieldListener implements Listener {
   }
 
   private void clearTracking(UUID uuid) {
-    plugin.getLavaSavingStart().remove(uuid);
+    plugin.clearLavaSaving(uuid);
   }
 }
