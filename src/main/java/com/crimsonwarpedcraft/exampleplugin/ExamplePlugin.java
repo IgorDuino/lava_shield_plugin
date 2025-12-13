@@ -85,6 +85,10 @@ public class ExamplePlugin extends JavaPlugin {
     ItemMeta meta = shield.getItemMeta();
     if (meta instanceof Damageable damageable) {
       int newDamage = damageable.getDamage() + amount;
+      if (newDamage >= shield.getType().getMaxDurability()) {
+        shield.setType(Material.AIR);
+        return;
+      }
       damageable.setDamage(newDamage);
       shield.setItemMeta(damageable);
     }

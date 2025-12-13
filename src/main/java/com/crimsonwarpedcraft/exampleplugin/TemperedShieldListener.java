@@ -75,8 +75,8 @@ public class TemperedShieldListener implements Listener {
 
   private boolean isFacingFlowingLava(Player player) {
     Vector direction = player.getLocation().getDirection();
-    Block frontFeet = player.getLocation().add(direction).getBlock();
-    Block frontEyes = player.getEyeLocation().add(direction).getBlock();
+    Block frontFeet = player.getLocation().clone().add(direction).getBlock();
+    Block frontEyes = player.getEyeLocation().clone().add(direction).getBlock();
     return isFlowingLava(frontFeet) || isFlowingLava(frontEyes);
   }
 
