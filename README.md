@@ -1,6 +1,13 @@
 # PaperMC/Spigot Minecraft Server Plugin Template
 A template for building PaperMC/Spigot Minecraft server plugins!
 
+## Tempered Shield
+Craft a Tempered Shield by surrounding a regular shield with netherite ingots (or iron blocks) in
+the crafting grid. The Tempered Shield has triple durability. When you block flowing lava that is
+in front of you, the shield will hold back the flow and clear fire ticks, but it will shatter after
+about 12 seconds of continuous protection. It does not help against lava from behind or lava source
+blocks.
+
 <!-- TODO: CHANGE ME -->
 [![Test and Release](https://github.com/CrimsonWarpedcraft/plugin-template/actions/workflows/main.yml/badge.svg)](https://github.com/CrimsonWarpedcraft/plugin-template/actions/workflows/main.yml)
 
