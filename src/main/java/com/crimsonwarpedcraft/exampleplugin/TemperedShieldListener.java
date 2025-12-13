@@ -14,6 +14,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
 public class TemperedShieldListener implements Listener {
 
@@ -73,8 +74,9 @@ public class TemperedShieldListener implements Listener {
   }
 
   private boolean isFacingFlowingLava(Player player) {
-    Block frontFeet = player.getLocation().add(player.getLocation().getDirection()).getBlock();
-    Block frontEyes = player.getEyeLocation().add(player.getLocation().getDirection()).getBlock();
+    Vector direction = player.getLocation().getDirection();
+    Block frontFeet = player.getLocation().add(direction).getBlock();
+    Block frontEyes = player.getEyeLocation().add(direction).getBlock();
     return isFlowingLava(frontFeet) || isFlowingLava(frontEyes);
   }
 
@@ -121,6 +123,8 @@ public class TemperedShieldListener implements Listener {
       player.getInventory().setItemInMainHand(null);
     } else if (shield.equals(player.getInventory().getItemInOffHand())) {
       player.getInventory().setItemInOffHand(null);
+    } else {
+      player.getInventory().removeItem(shield);
     }
     clearTracking(player.getUniqueId());
   }
