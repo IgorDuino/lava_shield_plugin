@@ -1,0 +1,131 @@
+package com.crimsonwarpedcraft.exampleplugin;
+
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.Levelled;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.player.PlayerItemDamageEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+
+public class TemperedShieldListener implements Listener {
+
+  private static final long LAVA_SAVE_DURATION_MS = 12_000;
+  private final ExamplePlugin plugin;
+
+  public TemperedShieldListener(ExamplePlugin plugin) {
+    this.plugin = plugin;
+  }
+
+  @EventHandler(ignoreCancelled = true)
+  public void onItemDamage(PlayerItemDamageEvent event) {
+    ItemStack itemStack = event.getItem();
+    if (!plugin.isTemperedShield(itemStack)) {
+      return;
+    }
+
+    int reduced = Math.max(1, (int) Math.ceil(event.getDamage() / 3.0));
+    event.setDamage(reduced);
+  }
+
+  @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+  public void onLavaContact(EntityDamageEvent event) {
+    if (event.getCause() != DamageCause.LAVA || !(event.getEntity() instanceof Player player)) {
+      return;
+    }
+
+    ItemStack shield = getActiveTemperedShield(player);
+    if (shield == null) {
+      clearTracking(player.getUniqueId());
+      return;
+    }
+
+    if (!player.isBlocking()) {
+      clearTracking(player.getUniqueId());
+      return;
+    }
+
+    if (!isFacingFlowingLava(player)) {
+      clearTracking(player.getUniqueId());
+      return;
+    }
+
+    if (shouldBreakShield(player)) {
+      breakShield(player, shield);
+      return;
+    }
+
+    event.setCancelled(true);
+    player.setFireTicks(0);
+    plugin.damageTemperedShield(shield, 3);
+  }
+
+  @EventHandler
+  public void onQuit(PlayerQuitEvent event) {
+    clearTracking(event.getPlayer().getUniqueId());
+  }
+
+  private boolean isFacingFlowingLava(Player player) {
+    Block frontFeet = player.getLocation().add(player.getLocation().getDirection()).getBlock();
+    Block frontEyes = player.getEyeLocation().add(player.getLocation().getDirection()).getBlock();
+    return isFlowingLava(frontFeet) || isFlowingLava(frontEyes);
+  }
+
+  private boolean isFlowingLava(Block block) {
+    if (block.getType() != Material.LAVA) {
+      return false;
+    }
+    if (block.getBlockData() instanceof Levelled levelled) {
+      return levelled.getLevel() > 0;
+    }
+    return false;
+  }
+
+  private ItemStack getActiveTemperedShield(Player player) {
+    ItemStack main = player.getInventory().getItemInMainHand();
+    if (plugin.isTemperedShield(main)) {
+      return main;
+    }
+    ItemStack off = player.getInventory().getItemInOffHand();
+    if (plugin.isTemperedShield(off)) {
+      return off;
+    }
+    return null;
+  }
+
+  private boolean shouldBreakShield(Player player) {
+    Map<UUID, Long> timers = plugin.getLavaSavingStart();
+    UUID id = player.getUniqueId();
+    long now = System.currentTimeMillis();
+    Long started = timers.get(id);
+    if (started == null) {
+      timers.put(id, now);
+      return false;
+    }
+    if (now - started >= LAVA_SAVE_DURATION_MS) {
+      timers.remove(id);
+      return true;
+    }
+    return false;
+  }
+
+  private void breakShield(Player player, ItemStack shield) {
+    if (shield.equals(player.getInventory().getItemInMainHand())) {
+      player.getInventory().setItemInMainHand(null);
+    } else if (shield.equals(player.getInventory().getItemInOffHand())) {
+      player.getInventory().setItemInOffHand(null);
+    }
+    clearTracking(player.getUniqueId());
+  }
+
+  private void clearTracking(UUID uuid) {
+    plugin.getLavaSavingStart().remove(uuid);
+  }
+}
