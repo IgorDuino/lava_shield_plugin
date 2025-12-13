@@ -1,9 +1,9 @@
 package com.crimsonwarpedcraft.exampleplugin;
 
 import io.papermc.lib.PaperLib;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -27,7 +27,7 @@ public class ExamplePlugin extends JavaPlugin {
 
   private NamespacedKey temperedShieldKey;
   private NamespacedKey recipeKey;
-  private final Map<UUID, Long> lavaSavingStart = new HashMap<>();
+  private final Map<UUID, Long> lavaSavingStart = new ConcurrentHashMap<>();
 
   @Override
   public void onEnable() {

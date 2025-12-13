@@ -117,16 +117,11 @@ public class TemperedShieldListener implements Listener {
   }
 
   private void breakShield(Player player, ItemStack shield) {
-    if (shield == null || shield.getType() != Material.SHIELD) {
-      clearTracking(player.getUniqueId());
-      return;
-    }
-
     ItemStack mainHand = player.getInventory().getItemInMainHand();
     ItemStack offHand = player.getInventory().getItemInOffHand();
-    if (mainHand == shield) {
+    if (mainHand != null && (mainHand == shield || mainHand.isSimilar(shield))) {
       player.getInventory().setItemInMainHand(null);
-    } else if (offHand == shield) {
+    } else if (offHand != null && (offHand == shield || offHand.isSimilar(shield))) {
       player.getInventory().setItemInOffHand(null);
     } else if (plugin.isTemperedShield(mainHand)) {
       player.getInventory().setItemInMainHand(null);
