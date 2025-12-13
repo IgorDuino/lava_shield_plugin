@@ -124,9 +124,10 @@ public class TemperedShieldListener implements Listener {
       return;
     }
 
-    if (shield.equals(player.getInventory().getItemInMainHand())) {
+    ItemStack mainHand = player.getInventory().getItemInMainHand();
+    if (plugin.isTemperedShield(mainHand)) {
       player.getInventory().setItemInMainHand(null);
-    } else if (shield.equals(player.getInventory().getItemInOffHand())) {
+    } else if (plugin.isTemperedShield(player.getInventory().getItemInOffHand())) {
       player.getInventory().setItemInOffHand(null);
     } else {
       player.getInventory().removeItem(shield);
